@@ -64,6 +64,8 @@ export async function generateMetadata({
     const blog = r?.blog ?? r?.data?.blog;
 
     return {
+      // Masked posts must not be indexed or previewed.
+      ...(blog?.is_masked ? { robots: { index: false, follow: false } } : {}),
       title: blog?.meta_title || blog?.title || "Blog",
       description: blog?.meta_description || "",
       keywords: blog?.meta_keywords || "",

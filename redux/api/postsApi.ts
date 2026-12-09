@@ -1,10 +1,20 @@
 import { fetchBaseQuery } from "@reduxjs/toolkit/query";
 import { createApi } from "@reduxjs/toolkit/query/react";
 
+export const BLOG_ACCESS_STORAGE_KEY = "contetra_blog_access";
+
 export const postsApi = createApi({
   reducerPath: "postsApi",
   baseQuery: fetchBaseQuery({
     baseUrl: process.env.NEXT_PUBLIC_API_URL,
+    // sessionStorage: the OTP session lasts until the tab/browser is closed.
+    prepareHeaders: (headers) => {
+      if (typeof window !== "undefined") {
+        const token = window.sessionStorage.getItem(BLOG_ACCESS_STORAGE_KEY);
+        if (token) headers.set("x-blog-access", token);
+      }
+      return headers;
+    },
   }),
 
   endpoints: (builder) => ({
@@ -29,6 +39,23 @@ export const postsApi = createApi({
           url: `/posts/all-posts?${params.toString()}`,
         };
       },
+    }),
+
+    requestBlogOtp: builder.mutation({
+      query: ({ body, captchaToken }) => ({
+        url: "/posts/masked/request-otp",
+        method: "POST",
+        body,
+        headers: { "x-captcha-token": captchaToken },
+      }),
+    }),
+
+    verifyBlogOtp: builder.mutation({
+      query: (body) => ({
+        url: "/posts/masked/verify-otp",
+        method: "POST",
+        body,
+      }),
     }),
 
     getAuthors: builder.query({
@@ -84,5 +111,7 @@ export const {
   useLazyGetBlogContentQuery,
   useGetLatestBlogQuery,
   useLazyGetBlogDataQuery,
+  useRequestBlogOtpMutation,
+  useVerifyBlogOtpMutation,
   useGetHomepageBlogsQuery,
 } = postsApi;

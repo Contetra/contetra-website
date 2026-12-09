@@ -5,7 +5,9 @@ export interface BlogPost {
   id: string;
   title: string;
   slug: string;
-  content: string;
+  content: string | null;
+  preview?: string;
+  is_masked?: boolean;
   excerpt: string;
   feature_image_url: string;
   created_at: string;
@@ -17,9 +19,11 @@ export interface BlogPost {
 
 interface ContentProps {
   blogData: BlogPost;
+  /** Rendered below the teaser while a masked blog is still locked. */
+  lockedFooter?: React.ReactNode;
 }
 
-export const Content = ({ blogData }: ContentProps) => {
+export const Content = ({ blogData, lockedFooter }: ContentProps) => {
   return (
     <div className=" w-full xl:w-[75%] 2xl:w-[80%] min-h-screen my-[100px]">
       <h1 className="leading-[1.2em] text-[20px] md:text-3xl font-bold text-center mb-[40px] capitalize">
@@ -51,9 +55,18 @@ export const Content = ({ blogData }: ContentProps) => {
         </p>
       </div>
 
-      <div className="w-full overflow-x-auto blog-content">
-        <div
-          className="
+      {lockedFooter ? (
+        <>
+          <div className="relative mt-[30px] w-full text-[#333] dark:text-white">
+            <p className="leading-relaxed">{blogData.preview}</p>
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-full bg-gradient-to-b from-transparent via-white/70 to-white dark:via-[#0a0a0a]/70 dark:to-[#0a0a0a]" />
+          </div>
+          {lockedFooter}
+        </>
+      ) : (
+        <div className="w-full overflow-x-auto blog-content">
+          <div
+            className="
             dark:text-white mt-[30px]
             [&>p]:mb-5
             [&>h1]:mt-8 [&>h1]:mb-4
@@ -62,9 +75,10 @@ export const Content = ({ blogData }: ContentProps) => {
             [&>img]:mt-6 [&>img]:mb-3
             text-[#333]
           "
-          dangerouslySetInnerHTML={{ __html: blogData.content }}
-        />
-      </div>
+            dangerouslySetInnerHTML={{ __html: blogData.content ?? "" }}
+          />
+        </div>
+      )}
     </div>
   );
 };

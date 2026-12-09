@@ -1,4 +1,8 @@
-import { slugToBlogPostHref } from "@/lib/utils";
+import { cn, slugToBlogPostHref } from "@/lib/utils";
+import {
+  LOCKED_CARD_CLASS,
+  LockedRibbon,
+} from "@/components/blog/locked-ribbon";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
@@ -6,6 +10,7 @@ export interface BlogPost {
   feature_image_url: string;
   title: string;
   slug: string;
+  is_masked?: boolean;
 }
 
 interface ContentProps {
@@ -25,8 +30,12 @@ export const RightBar = ({ relatedBlogs }: ContentProps) => {
             href={slugToBlogPostHref(blog.slug)}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex w-full flex-col gap-3 rounded-xl border border-black/5 bg-white p-2 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-[#111]"
+            className={cn(
+              "group relative flex w-full flex-col gap-3 overflow-hidden rounded-xl border border-black/5 bg-white p-2 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-[#111]",
+              blog.is_masked && LOCKED_CARD_CLASS,
+            )}
           >
+            {blog.is_masked && <LockedRibbon />}
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-white/5">
               <Image
                 data-cursor="-inverse"

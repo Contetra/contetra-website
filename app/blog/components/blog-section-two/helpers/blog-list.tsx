@@ -7,7 +7,11 @@ import React, { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { Button } from "@/components/ui/button";
-import { formatDate, slugToBlogPostHref } from "@/lib/utils";
+import { cn, formatDate, slugToBlogPostHref } from "@/lib/utils";
+import {
+  LOCKED_CARD_CLASS,
+  LockedRibbon,
+} from "@/components/blog/locked-ribbon";
 import { Highlighter } from "@/components/ui/highlighter";
 import { ArrowUpRight } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
@@ -24,6 +28,7 @@ export interface Blog {
   created_at: string; // or Date if you parse it
   authors: string[];
   categories: string[];
+  is_masked?: boolean;
 }
 
 export const BlogList = () => {
@@ -86,7 +91,13 @@ export const BlogList = () => {
             return (
               <BlurFade className="h-full min-h-[300px]" key={blog.id} delay={0.25 + idx * 0.05} inView>
                 <Link className="block h-full" href={slugToBlogPostHref(blog?.slug)}>
-                  <Card className="relative flex h-full min-h-[450px] flex-col gap-0 overflow-hidden p-0 md:min-h-[480px] xl:min-h-[450px]">
+                  <Card
+                    className={cn(
+                      "relative flex h-full min-h-[450px] flex-col gap-0 overflow-hidden p-0 md:min-h-[480px] xl:min-h-[450px]",
+                      blog.is_masked && LOCKED_CARD_CLASS,
+                    )}
+                  >
+                    {blog.is_masked && <LockedRibbon />}
                     <div className="relative h-[200px] w-full shrink-0 overflow-hidden md:h-[220px] xl:h-[180px] 2xl:h-[200px]">
                       {!loadedImages[blog.id] && (
                         <Skeleton className="absolute inset-0 rounded-xl z-10" />
@@ -125,7 +136,9 @@ export const BlogList = () => {
                         })}
                       </div>
                       <p className="line-clamp-2 text-[16px] leading-[1.4em]">
-                        {blog?.excerpt?.slice(0, 100) + "..."}
+                        {blog?.is_masked
+                          ? "🔒 Open the blog and verify your email to read the full article."
+                          : blog?.excerpt?.slice(0, 100) + "..."}
                       </p>
                       <div className=" flex items-end justify-between gap-3 ">
                         <div>

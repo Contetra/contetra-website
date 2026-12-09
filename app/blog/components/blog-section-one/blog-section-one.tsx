@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  LOCKED_CARD_CLASS,
+  LockedRibbon,
+} from "@/components/blog/locked-ribbon";
 import { formatDate, slugToBlogPostHref } from "@/lib/utils";
 import { useGetLatestBlogQuery } from "@/redux/api/postsApi";
 import { ArrowUpRight, Calendar, User } from "lucide-react";
@@ -12,7 +16,7 @@ import { Highlighter } from "@/components/ui/highlighter";
 import Link from "next/link";
 
 export const BlogSectionOne = () => {
-  const { data, isLoading } = useGetLatestBlogQuery({});
+  const { data, isLoading } = useGetLatestBlogQuery({}, { refetchOnMountOrArgChange: true });
 
   const blogData = data?.response;
 
@@ -33,8 +37,9 @@ export const BlogSectionOne = () => {
           <Skeleton className=" w-[1050px] h-[280px] shadow-[0_0_10px_rgba(118,118,118,0.2)] z-1" />
         </CardContent>
       ) : (
-        <Link href={slugToBlogPostHref(blogData?.slug)} className="menularge-cursor relative z-10 block">
-          <div className="group bg-white dark:bg-[#111] rounded-xl md:w-[730px] xl:w-[1050px] md:h-[220px] xl:h-[280px] shadow-[0_0_10px_rgba(118,118,118,0.2)] flex items-stretch gap-6 md:p-3 xl:p-4 overflow-hidden">
+        <Link href={slugToBlogPostHref(blogData?.slug)} className=" relative z-10 block">
+          <div className={`group relative ${blogData?.is_masked ? `border ${LOCKED_CARD_CLASS}` : "bg-white dark:bg-[#111]"} rounded-xl md:w-[730px] xl:w-[1050px] md:h-[220px] xl:h-[280px] shadow-[0_0_10px_rgba(118,118,118,0.2)] flex items-stretch gap-6 md:p-3 xl:p-4 overflow-hidden`}>
+            {blogData?.is_masked && <LockedRibbon />}
             <div className="h-full w-[42%] shrink-0 overflow-hidden rounded-xl relative">
               {blogData?.feature_image_url && (
                 <Image
@@ -75,7 +80,9 @@ export const BlogSectionOne = () => {
               </div>
 
               <p className="text-[#777777] leading-[1.45em] md:text-[13px] xl:text-[15px] line-clamp-2">
-                {`${blogData?.excerpt?.split(" ").slice(0, 22).join(" ")}...`}
+                {blogData?.is_masked
+                  ? "🔒 Open the blog and verify your email to read the full article."
+                  : `${blogData?.excerpt?.split(" ").slice(0, 22).join(" ")}...`}
               </p>
 
               <div className="flex items-center justify-between gap-3 pt-1">
