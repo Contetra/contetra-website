@@ -10,6 +10,7 @@ import { ClosingCta } from "@/components/sections/ClosingCta";
 import { Hero } from "./components/Hero";
 import { LogoCarousel } from "@/components/common/logo-carousel";
 import { BlogCarousel } from "@/components/sections/BlogCarousel";
+import { TestimonialSlider } from "@/components/sections/TestimonialSlider";
 
 export const metadata: Metadata = {
   title: "Finance Transformation, ERP, CFO & AI Automation | Contetra",
@@ -25,6 +26,7 @@ export default function Home() {
     <>
       <Hero />
       <LogoCarousel />
+      <TestimonialSlider />
       <FourCapabilities />
       <WhereWeGetCalled />
       <Approach />
