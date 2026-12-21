@@ -75,8 +75,9 @@ function validateFiles(files: File[], acceptTypes: string[]): true | string {
 const FileCtor: typeof File =
   typeof File !== "undefined" ? File : (class {} as unknown as typeof File);
 
-const fileSchema = (acceptTypes: string[]) =>
+const fileSchema = (acceptTypes: string[], required = true) =>
   z.array(z.instanceof(FileCtor)).superRefine((files, ctx) => {
+    if (!required && files.length === 0) return;
     const result = validateFiles(files, acceptTypes);
     if (result !== true) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: result });
@@ -127,8 +128,8 @@ const FormSchema = z.object({
     .string()
     .trim()
     .min(10, { message: "Contact number must be at least 10 digits." }),
-  signed_nda: fileSchema(ACCEPT_PDF_DOC_IMAGE),
-  signed_engagement_letter: fileSchema(ACCEPT_PDF_DOC),
+  signed_nda: fileSchema(ACCEPT_PDF_DOC_IMAGE, false),
+  signed_engagement_letter: fileSchema(ACCEPT_PDF_DOC, false),
 });
 
 // ── Shared class strings ──────────────────────────────────────────────────────
@@ -553,7 +554,9 @@ export const FormKyc = () => {
                 /* eslint-disable @typescript-eslint/no-unused-vars */
                 render={({ field: { onChange, value, ...rest } }) => (
                   <FormItem>
-                    <FormLabel className={labelClass}>Signed NDA</FormLabel>
+                    <FormLabel className={labelClass}>
+                      Signed NDA (Non Mandatory)
+                    </FormLabel>
                     <FormControl>
                       <MultiFileInput
                         value={value ?? []}
@@ -576,7 +579,7 @@ export const FormKyc = () => {
                 render={({ field: { onChange, value, ...rest } }) => (
                   <FormItem>
                     <FormLabel className={labelClass}>
-                      Signed Engagement Letter
+                      Signed Engagement Letter (Non Mandatory)
                     </FormLabel>
                     <FormControl>
                       <MultiFileInput
