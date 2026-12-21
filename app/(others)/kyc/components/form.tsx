@@ -555,7 +555,7 @@ export const FormKyc = () => {
                 render={({ field: { onChange, value, ...rest } }) => (
                   <FormItem>
                     <FormLabel className={labelClass}>
-                      Signed NDA (Non Mandatory)
+                      Signed NDA (Optional)
                     </FormLabel>
                     <FormControl>
                       <MultiFileInput
@@ -579,7 +579,7 @@ export const FormKyc = () => {
                 render={({ field: { onChange, value, ...rest } }) => (
                   <FormItem>
                     <FormLabel className={labelClass}>
-                      Signed Engagement Letter (Non Mandatory)
+                      Signed Engagement Letter (Optional)
                     </FormLabel>
                     <FormControl>
                       <MultiFileInput
