@@ -82,7 +82,7 @@ const TESTIMONIALS: Testimonial[] = [
     videoId: "aHfK7YreZpc",
   },
   {
-    name: "Sairabh Rane",
+    name: "Saurabh Rane",
     organization: "Chubby Electricals",
     vertical: "FP&A",
     industry: "Manufacturing",
